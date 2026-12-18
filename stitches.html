@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>鉤針動作圖解</title>
+<meta name="claude:search" content="捲動帶動的鉤針動作圖解：往下捲，畫面上的鉤針和毛線就跟著一個動作一個動作移動，從起針、鎖針到立起針和短針。深紫色與芥末黃的介面，像會動的編織教學圖或捲動式說明頁。">
+<style>
+:root{color-scheme:light dark;--plum:#5B2449;--gold:#EDB63E;--deep:#3A1230;--bg:light-dark(#F7F1F5,#1E0B18);--card:light-dark(#FFFFFF,#2E1226);--ink:light-dark(#2A1024,#F6ECF2);--soft:light-dark(#6F5466,#C9B3C1);--line:light-dark(#E6D6E0,#4A2440);--stage:light-dark(#FFFBF6,#2A0F22);--yarn:light-dark(#E8799A,#F08DAA);--yarnd:light-dark(#A63E62,#7A2443);--steel:light-dark(#C9CED6,#B8BEC8);--steeld:light-dark(#7C8494,#5D6574)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="./" style="position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 8px);right:10px;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#EDB63E;color:#3A1230;font-weight:700;text-decoration:none">‹ 回跟著鉤</a>
+
+<style>
+.top{background:var(--plum);color:#fff;padding:22px max(16px,5vw) 26px}
+.top h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05}
+.top p{margin:8px 0 0;color:#ffffffcc;max-width:60ch}
+</style>
+<header class="top">
+  <h1>鉤針動作圖解</h1>
+  <p>往下捲，鉤針就照著捲動一個動作一個動作移動；往回捲會倒退。這裡先做起針、鎖針和短針。</p>
+</header>
+
+<style>
+#scrolly{position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:10px max(12px,3vw) 14px}
+@media(min-width:900px){.stick{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px}.chips{grid-column:1/3}.cap{align-self:center}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+svg{width:100%;height:100%;background:var(--stage);border-radius:22px;border:1px solid var(--line)}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.tag{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
+.sym{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--gold);color:var(--deep);font-weight:800}
+.cap h2{margin:4px 0 2px;font-size:clamp(22px,4vw,30px);line-height:1.15}
+.cap p{margin:0;min-height:3.1em}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:12px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.nav{display:flex;gap:8px}.nav button{flex:1}
+.nav .main{background:var(--gold);color:var(--deep);border:0;font-weight:700}
+</style>
+<section id="scrolly">
+  <div class="stick">
+    <div class="chips" id="chips">
+      <button data-go="0" class="on">起針・鎖針</button>
+      <button data-go="11">立起針</button>
+      <button data-go="13">短針</button>
+    </div>
+    <svg id="stage" viewBox="0 0 420 300" role="img" aria-label="鉤針與毛線的動作圖"></svg>
+    <div class="cap" aria-live="polite">
+      <div class="tag"><span class="sym" id="sym">○</span><span id="tag">起針</span></div>
+      <h2 id="title">做活結套在鉤針上</h2>
+      <p id="text"></p>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="nav"><button id="prev">‹ 上一個動作</button><button id="next" class="main">下一個動作 ›</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{padding:36px max(16px,5vw) 60px;max-width:1000px}
+.end h2{font-size:26px;margin:0 0 12px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.keys div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.keys b{font-size:22px;margin-right:8px;color:var(--plum)}
+:root[data-theme=dark] .keys b{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .keys b{color:var(--gold)}}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+</style>
+<section class="end">
+  <h2>在織圖上怎麼看</h2>
+  <div class="keys">
+    <div><b>○</b>鎖針：掛線、從針上的線圈拉出來，重複。</div>
+    <div><b>×</b>短針：插進針目、掛線拉出（針上 2 圈），再掛線一次拉過 2 圈。</div>
+    <div><b>立起</b>短針的一段開頭先鉤 1 針鎖針立起，這針不算在針數裡。</div>
+  </div>
+  <p class="note">圖是簡化過的示意：線和鉤針的比例、角度跟實際手上看到的不一樣，重點是動作的順序。</p>
+</section>
+
+<script>
+{
+const X0 = 70, W = 40, ROW = 210, H = 44, TOP = ROW - H + 8, A = -35 * Math.PI / 180, CA = Math.cos(A), SA = Math.sin(A);
+const R = W / (2 * Math.PI), D = 24, E = 12, TAU = 2 * Math.PI;
+const $ = id => document.getElementById(id);
+const lerp = (a, b, f) => a + (b - a) * f;
+const lp = (p, q, f) => ({ x: lerp(p.x, q.x, f), y: lerp(p.y, q.y, f) });
+const wp = (t, u, v) => ({ x: t.x + u * CA - v * SA, y: t.y + u * SA + v * CA });
+const ease = f => (f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f));
+const P = p => p.x.toFixed(1) + " " + p.y.toFixed(1);
+
+// 一條連續的線：沿著方向 u 一圈一圈往前，每一圈就是一針，和前後兩圈互相扣住。
+// front(b, n) 決定這一小段在前面（蓋住別的線）還是在後面。
+function coil(o, u, periods, r, d, e, front) {
+  const n = { x: -u.y, y: u.x }, t1 = TAU * periods, back = [], fore = [];
+  let cur = null, side = null, last = o;
+  for (let t = 0; t <= t1 + 1e-6; t = Math.min(t1, t + 0.1) + (t >= t1 ? 1 : 0)) {
+    const a = r * t - d * Math.sin(t), b = -e * Math.cos(t) + e;
+    const p = { x: o.x + a * u.x + b * n.x, y: o.y + a * u.y + b * n.y }, f = front(b - e, n);
+    if (f !== side) { if (cur) cur.push(p); cur = [p]; (f ? fore : back).push(cur); side = f; } else cur.push(p);
+    last = p;
+    if (t >= t1) break;
+  }
+  const d2 = arr => arr.filter(s => s.length > 1).map(s => "M" + s.map(P).join(" L"));
+  return { back: d2(back), front: d2(fore), end: last };
+}
+const below = (b, n) => b * n.y > 0, left = (b, n) => b * n.x < 0;
+
+// 每個動作：標籤、標題、說明、織圖記號，以及畫面怎麼變（f 從 0 到 1）。
+const EV = [];
+const add = (tag, title, text, sym, run) => EV.push({ tag, title, text, sym, run });
+add("起針", "做活結套在鉤針上", "線端留約 10cm，做一個活結套到鉤針上。這個結不算 1 針。", "", (s, f) => { s.knot = f; s.loops = [{ d: 16, k: f }]; });
+for (let k = 0; k < 5; k++) {
+  add(`鎖針 ${k + 1}/5・掛線`, "掛線", "鉤針不動，把線由後往前繞過針頭掛住。", "○", (s, f) => { s.yo = f; });
+  add(`鎖針 ${k + 1}/5・引拔`, "從線圈拉出來", `把掛住的線從針上的線圈中拉出來。原本的線圈落下，和前一針扣在一起，就是第 ${k + 1} 針鎖針。`, "○", (s, f) => {
+    s.tip = lp({ x: X0 + k * W, y: ROW }, { x: X0 + (k + 1) * W, y: ROW }, f); s.L = k + f; s.yo = 1 - f;
+  });
+}
+add("立起針・掛線", "準備立起 1 鎖針", "要開始鉤短針了。先像鎖針一樣，把線由後往前掛到針頭上。", "○", (s, f) => { s.yo = f; });
+add("立起針・引拔", "往上拉出，立起 1 鎖針", "拉出來的這 1 針往上立起，讓鉤針到短針的高度。立起針不算 1 針。", "○", (s, f) => {
+  s.tip = lp({ x: X0 + 5 * W, y: ROW }, { x: X0 + 5 * W, y: ROW - H }, f); s.turn = f; s.yo = 1 - f;
+});
+for (let j = 0; j < 5; j++) {
+  const xc = X0 + (4 - j) * W + W / 2, n = `短針 ${j + 1}/5`;
+  add(n + "・插入", j ? "插進下一針鎖針" : "插進第 2 針鎖針",
+    j ? "鉤針往左，從前面插進下一針鎖針（金色那一針），鎖針的線會跨在鉤針上。" : "從鉤針數過來第 2 針鎖針（金色那一針），從前面把鉤針插進去。立起的那針不算。", "×",
+    (s, f) => { const S = { ...s.tip }; s.tip = lp(S, { x: xc, y: ROW }, f); s.target = xc; s.inside = f > 0.6 ? xc : null; });
+  add(n + "・掛線", "掛線", "鉤針還插在鎖針裡，把線由後往前掛到針頭上。", "×", (s, f) => { s.yo = f; });
+  add(n + "・拉出", "拉出 1 個線圈", "把掛住的線從鎖針裡拉出來，拉到和立起針一樣高。現在針上有 2 個線圈。", "×", (s, f) => {
+    s.tip = lp({ x: xc, y: ROW }, { x: xc, y: ROW - H }, f); s.yo = 1 - f; s.inside = f < 0.25 ? xc : null;
+    s.loops = [{ d: lerp(16, 32, f), k: 1, old: 1 }, { d: 16, k: f }]; s.U = { x: xc, k: f };
+  });
+  add(n + "・再掛線", "再掛一次線", "針上還是 2 個線圈，在針頭再掛一次線。", "×", (s, f) => { s.yo = f; });
+  add(n + "・引拔", "一次拉過 2 個線圈", `把線一次從針上的 2 個線圈拉出來，就完成第 ${j + 1} 針短針。上面那一排線圈也和鎖針一樣一針扣一針。`, "×", (s, f) => {
+    s.top = j + f; s.yo = 1 - f;
+    if (f < 1) { s.loops = [{ d: 32, k: 1 - f, old: 1 }, { d: 16, k: 1 }]; s.U.k = 1 - f; s.post = { x: xc, k: f }; }
+    else { s.posts.push(xc); s.U = null; s.post = null; s.target = null; s.loops = [{ d: 16, k: 1 }]; }
+  });
+}
+const N = EV.length;
+
+function stateAt(t) {
+  const s = { tip: { x: X0, y: ROW }, L: 0, turn: 0, top: 0, loops: [], posts: [], post: null, U: null, knot: 0, yo: 0, target: null, inside: null };
+  const e = Math.min(Math.floor(t), N - 1), f = t >= N ? 1 : ease((t - e) / 0.7);
+  for (let i = 0; i < e; i++) { s.yo = 0; EV[i].run(s, 1); }
+  s.yo = 0; EV[e].run(s, f);
+  return { s, e };
+}
+
+// 每段線畫兩次：深色在下、亮色在上。後畫的線會蓋住先畫的，看得出誰在前、誰在後。
+const Y = (d, op = 1) => `<g opacity="${op.toFixed(3)}"><path class="yo" d="${d}"/><path class="yi" d="${d}"/></g>`;
+const postD = x => `M${x - 6} ${TOP + 4} C${x - 7} ${TOP + 20} ${x - 6} ${ROW - 6} ${x - 4} ${ROW + 4} Q${x} ${ROW + 10} ${x + 4} ${ROW + 4} C${x + 6} ${ROW - 6} ${x + 7} ${TOP + 20} ${x + 6} ${TOP + 4}`;
+function draw(t) {
+  const { s, e } = stateAt(t);
+  const sv = $("stage"), bw = sv.clientWidth || 420, bh = sv.clientHeight || 300;
+  const vw = Math.min(420, Math.max(230, bw * 0.68)), vh = vw * bh / bw;
+  const cx = Math.max(vw / 2 + 10, Math.min(430 - vw / 2, s.tip.x - 10)), cy = 185, vx = cx - vw / 2, vy = cy - vh / 2;
+  sv.setAttribute("viewBox", `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+  const ball = { x: vx + vw - 30, y: vy + vh - 30 };
+
+  const chain = coil({ x: X0, y: ROW - E }, { x: 1, y: 0 }, s.L, R, D, E, below);
+  let end = s.L > 0 ? chain.end : { x: X0 - 6, y: ROW - 2 };
+  const vert = s.turn > 0 ? coil(end, { x: 0, y: -1 }, s.turn, (H - 10) / TAU, 8, 7, left) : null;
+  if (vert) end = vert.end;
+  const tops = s.top > 0 ? coil({ x: X0 + 5 * W, y: TOP - E }, { x: -1, y: 0 }, s.top, R, D, E, below) : null;
+  if (tops) end = tops.end;
+  const parts = [chain, vert, tops].filter(Boolean);
+  let g = "";
+  if (s.target != null) g += `<ellipse cx="${s.target}" cy="${ROW}" rx="24" ry="16" fill="var(--gold)" opacity=".5"/>`;
+  if (s.knot) g += Y(`M${X0 - 6} ${ROW - 2} C${X0 - 30} ${ROW + 20} ${X0 - 12} ${ROW + 56} ${X0 - 44} ${ROW + 84}`, s.knot) + `<circle cx="${X0 - 6}" cy="${ROW - 2}" r="${(6 * s.knot).toFixed(1)}" fill="var(--yarn)" stroke="var(--yarnd)" stroke-width="2"/>`;
+  parts.forEach(p => p.back.forEach(d => { g += Y(d); }));
+  s.posts.forEach(x => { g += Y(postD(x)); });
+  if (s.post) g += Y(postD(s.post.x), s.post.k);
+  if (s.U && s.U.k > 0) {
+    const a = wp(s.tip, 14, 10), b = wp(s.tip, 19, 10), x = s.U.x;
+    g += Y(`M${P(a)} C${x - 8} ${(a.y + ROW) / 2} ${x - 6} ${ROW - 4} ${x - 4} ${ROW + 4} Q${x} ${ROW + 10} ${x + 4} ${ROW + 4} C${x + 6} ${ROW - 4} ${x + 10} ${(b.y + ROW) / 2} ${P(b)}`, s.U.k);
+  }
+  parts.forEach(p => p.front.forEach(d => { g += Y(d); }));
+  // 前一針接到針上的線圈，針上的線圈再接到線球。
+  const old = s.loops.find(l => l.old) || s.loops[0];
+  if (old && old.k > 0.02) { const q = wp(s.tip, old.d - 3, 10); g += Y(`M${P(end)} C${end.x + 6} ${end.y - 8} ${q.x - 6} ${q.y + 8} ${P(q)}`, Math.min(1, old.k * 1.5)); }
+  const yo = s.yo;
+  const ws = yo > 0.55 ? wp(s.tip, 3, 11) : wp(s.tip, 19, 10);
+  g += Y(`M${P(ws)} C${ws.x + 30} ${ws.y + 50} ${ball.x - 50} ${ball.y - 10} ${P(ball)}`);
+  g += `<circle cx="${ball.x.toFixed(1)}" cy="${ball.y.toFixed(1)}" r="24" fill="var(--yarn)" stroke="var(--yarnd)" stroke-width="2"/><path d="M${ball.x - 18} ${ball.y - 12} C${ball.x - 4} ${ball.y - 4} ${ball.x + 8} ${ball.y + 10} ${ball.x + 14} ${ball.y + 18} M${ball.x - 20} ${ball.y + 8} C${ball.x - 6} ${ball.y + 2} ${ball.x + 10} ${ball.y - 8} ${ball.x + 20} ${ball.y - 12}" fill="none" stroke="var(--yarnd)" stroke-width="1.5"/>`;
+  // 鉤針：線圈的後半圈被針身擋住，前半圈蓋在針身上。
+  const dash = (p, from, to) => { const v = Math.max(0, Math.min(1, (yo - from) / (to - from))); return v > 0 ? `<g opacity="1"><path class="yo" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - v).toFixed(3)}" d="${p}"/><path class="yi" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - v).toFixed(3)}" d="${p}"/></g>` : ""; };
+  let h = s.loops.map(l => l.k > 0.02 ? Y(`M${l.d} -${(11 * l.k).toFixed(1)} A${(4.5 * l.k).toFixed(1)} ${(11 * l.k).toFixed(1)} 0 1 0 ${l.d} ${(11 * l.k).toFixed(1)}`, Math.min(1, l.k * 1.5)) : "").join("");
+  h += dash("M19 10 C24 0 16 -12 7 -9", 0, 0.5);
+  h += `<rect x="104" y="-9" width="240" height="18" rx="9" fill="var(--plum)"/><rect x="3" y="-4" width="110" height="8" rx="4" fill="var(--steel)" stroke="var(--steeld)" stroke-width="1"/><circle cx="3" cy="0" r="4.6" fill="var(--steel)" stroke="var(--steeld)" stroke-width="1"/><path d="M0 -4.8 L11 -1.2 L1 -0.6 Z" fill="var(--stage)"/>`;
+  h += s.loops.map(l => l.k > 0.02 ? Y(`M${l.d} -${(11 * l.k).toFixed(1)} A${(4.5 * l.k).toFixed(1)} ${(11 * l.k).toFixed(1)} 0 0 1 ${l.d} ${(11 * l.k).toFixed(1)}`, Math.min(1, l.k * 1.5)) : "").join("");
+  h += dash("M7 -9 C-2 -7 -6 2 3 11", 0.5, 1);
+  g += `<g transform="translate(${P(s.tip).replace(" ", " ")}) rotate(-35)">${h}</g>`;
+  // 鉤針插在鎖針裡時，鎖針後面那半圈的線跨在鉤針上。
+  if (s.inside != null) { const k = Math.round((s.inside - X0 - W / 2) / W); const c = coil({ x: X0 + k * W, y: ROW - E }, { x: 1, y: 0 }, 1, R, D, E, below); c.back.forEach(d => { g += Y(d); }); }
+  sv.innerHTML = g;
+
+  const ev = EV[e];
+  if ($("tag").textContent !== ev.tag) { $("tag").textContent = ev.tag; $("title").textContent = ev.title; $("text").textContent = ev.text; $("sym").textContent = ev.sym || "·"; }
+  $("fill").style.width = (Math.min(1, t / N) * 100).toFixed(1) + "%";
+  const ch = e >= 13 ? 2 : e >= 11 ? 1 : 0;
+  document.querySelectorAll("#chips button").forEach((b, i) => b.classList.toggle("on", i === ch));
+  $("prev").disabled = t < 0.5; $("next").disabled = e >= N - 1 && t >= N - 0.2;
+}
+
+// 捲動位置換算成第幾個動作。
+const sec = $("scrolly");
+sec.style.height = `calc(${N * 55}vh + 100vh)`;
+let cur = 0, queued = false;
+const tNow = () => { const total = sec.offsetHeight - innerHeight, r = sec.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / total)) * N; };
+const tick = () => { queued = false; cur = tNow(); draw(cur); };
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
+const goT = t => { const total = sec.offsetHeight - innerHeight; scrollTo({ top: sec.offsetTop + (t / N) * total, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+$("next").addEventListener("click", () => goT(Math.min(N, Math.floor(cur + 0.15) + 1 + 0.75)));
+$("prev").addEventListener("click", () => goT(Math.max(0, Math.floor(cur + 0.15) - 1 + 0.75)));
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) goT(+b.dataset.go + 0.02); });
+addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); $("next").click(); } if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); $("prev").click(); } });
+addEventListener("scroll", ask, { passive: true });
+addEventListener("resize", ask);
+draw(0); ask();
+}
+</script>
+<style>
+.yo{fill:none;stroke:var(--yarnd);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.yi{fill:none;stroke:var(--yarn);stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</body>
+</html>

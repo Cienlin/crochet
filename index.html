@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跟著鉤</title>
+<meta name="description" content="一針一步的鉤織跟著鉤播放器。作品檔匯入後只存在你自己的裝置上。">
+<meta name="theme-color" content="#5B2449">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="跟著鉤">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--plum:#5B2449;--gold:#EDB63E;--deep:#3A1230;--bg:light-dark(#F7F1F5,#1E0B18);--card:light-dark(#FFFFFF,#2E1226);--ink:light-dark(#2A1024,#F6ECF2);--soft:light-dark(#6F5466,#C9B3C1);--line:light-dark(#E6D6E0,#4A2440);--stage:light-dark(#FFFBF6,#22101C);--yarn:light-dark(#BFA2E0,#C7ADE8);--yarnd:light-dark(#6B4A99,#5B3D86);--steel:light-dark(#C9CED6,#B8BEC8);--steeld:light-dark(#7C8494,#5D6574)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,select,label.btn,a.btn{text-decoration:none;font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,label.btn:focus-within,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);color:var(--deep);border:0;font-weight:700}
+.icon{width:44px;padding:0;flex:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yo{fill:none;stroke:var(--yarnd);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.yi{fill:none;stroke:var(--yarn);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+/* 作品清單 */
+#lib{min-height:100%;padding-bottom:40px}
+.top{background:var(--plum);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) max(18px,5vw) 24px}
+.top h1{margin:0;font-size:36px;line-height:1.1}
+.top p{margin:8px 0 0;color:#ffffffd0;max-width:60ch}
+.list{padding:18px max(14px,4vw);display:grid;gap:12px;max-width:760px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px}
+.item h2{margin:0;font-size:21px;line-height:1.25}
+.item .meta{color:var(--soft);font-size:15px}
+.item .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.item .bar i{display:block;height:100%;background:var(--gold)}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.item .acts .main{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(14px,4vw);max-width:760px}
+.tools>*{flex:1 1 140px}
+.note{padding:14px max(14px,4vw) 0;color:var(--soft);font-size:14px;max-width:760px}
+.empty{color:var(--soft);padding:8px 2px}
+
+/* 跟著鉤 */
+#play{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.bar1{display:flex;gap:6px;align-items:center}
+.bar1 .ttl{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.bar1 button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.status{display:flex;gap:8px;align-items:center;padding:8px 2px 6px}
+.status select{flex:1;min-height:40px;font-weight:700;font-size:16px;border-radius:12px;padding:0 10px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
+.status .pct{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
+#stage{width:100%;height:100%;background:var(--stage);border-radius:22px;border:1px solid var(--line);display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:10px}
+.where{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.where b{color:var(--ink)}
+.flag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:var(--gold);color:var(--deep);font-size:13px;font-weight:700;vertical-align:1px}
+.card h2{margin:2px 0 4px;font-size:clamp(22px,5.4vw,30px);line-height:1.2}
+.card p{margin:0;min-height:3.1em}
+.ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;margin-top:12px}
+.ctl .main{min-height:64px;font-size:22px;border-radius:20px}
+.ctl .icon{width:64px;min-height:64px;border-radius:20px}
+.prog{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--gold);width:0}
+@media (min-width:900px) and (orientation:landscape){
+  #play{grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:18px;padding-left:18px;padding-right:18px}
+  .bar1,.status{grid-column:1/3}
+  .card{align-self:center;margin-top:0}
+}
+@media (max-height:620px){.card p{min-height:0}.ctl .main,.ctl .icon{min-height:52px}}
+
+/* 書頁、資訊 */
+.sheet{position:fixed;inset:0;z-index:30;background:#140810;color:#fff;display:flex;flex-direction:column}
+.sheet .head{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
+.sheet .head b{flex:1;font-size:17px}
+.sheet .head button{background:#ffffff1a;color:#fff;border-color:#ffffff33}
+.sheet .tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto}
+.sheet .tabs button{flex:none;min-height:38px;background:#ffffff14;color:#fff;border-color:#ffffff33}
+.sheet .tabs button.on{background:var(--gold);color:var(--deep);border:0}
+.sheet .body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(env(safe-area-inset-bottom) + 12px)}
+.sheet .body img{display:block;width:100%;height:auto;margin:0 auto}
+.sheet .body img.zoom{width:220%;max-width:none}
+.info{padding:6px 18px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}
+.info dt{color:#ffffffa0}.info dd{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<main id="lib">
+  <header class="top">
+    <h1>跟著鉤</h1>
+    <p>一針一步，邊看邊鉤。按「下一針」畫面就把這一針鉤出來給你看。</p>
+  </header>
+  <div class="list" id="list"></div>
+  <div class="tools">
+    <label class="btn main"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>匯入作品檔<input id="file" type="file" accept=".json,application/json" hidden></label>
+    <button id="backup"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>備份進度</button>
+    <a class="btn" href="stitches.html">基本針法圖解</a>
+  </div>
+  <p class="note">匯入的作品檔和進度只存在這個瀏覽器裡，不會上傳到任何地方。清除 Safari 網站資料後要重新匯入；先按「備份進度」存一份，之後用「匯入作品檔」選備份檔就能還原。</p>
+</main>
+
+<section id="play" hidden aria-label="跟著鉤">
+  <div class="bar1">
+    <button class="icon" id="back" aria-label="回作品清單"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl" id="ptitle"></div>
+    <button class="icon" id="sound" aria-label="唸出步驟：關" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" id="soundIcon"></svg></button>
+    <button id="pagesBtn">書頁</button>
+    <button class="icon" id="infoBtn" aria-label="作品資訊"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+  </div>
+  <div class="status">
+    <select id="jump" aria-label="跳到"></select>
+    <span class="pct" id="pct"></span>
+  </div>
+  <svg id="stage" viewBox="0 0 300 400" role="img" aria-label="這一針的動作圖">
+    <g id="fab"><g id="found"></g><g id="done"></g><g id="part"></g><g id="edge"></g><g id="ties"></g></g>
+    <g id="hk"></g>
+  </svg>
+  <div class="card" aria-live="polite">
+    <div class="where" id="where"></div>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <div class="ctl">
+      <button class="icon" id="prev" aria-label="上一針"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon" id="replay" aria-label="重看這一針"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+      <button class="main" id="next">下一針 ›</button>
+    </div>
+    <div class="prog"><i id="fill"></i></div>
+  </div>
+</section>
+
+<div class="sheet" id="pages" hidden role="dialog" aria-label="書頁">
+  <div class="head"><b id="pagesTitle">書頁</b><button id="pagesClose">關閉</button></div>
+  <div class="tabs" id="pageTabs"></div>
+  <div class="body" id="pageBody"></div>
+</div>
+<div class="sheet" id="info" hidden role="dialog" aria-label="作品資訊">
+  <div class="head"><b id="infoTitle">作品資訊</b><button id="infoClose">關閉</button></div>
+  <div class="body"><dl class="info" id="infoList"></dl></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const FORMAT = "crochet-follow/1", BACKUP = "crochet-follow-progress/1";
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- 儲存：作品放 IndexedDB，進度放 localStorage ---------- */
+const db = new Promise((ok, no) => { const r = indexedDB.open("follow", 1); r.onupgradeneeded = () => r.result.createObjectStore("patterns", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = async (mode, fn) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction("patterns", mode), st = t.objectStore("patterns"), r = fn(st); t.oncomplete = () => ok(r?.result); t.onerror = () => no(t.error); }); };
+const allPatterns = () => tx("readonly", s => s.getAll());
+const putPattern = p => tx("readwrite", s => s.put(p));
+const delPattern = id => tx("readwrite", s => s.delete(id));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const getProg = id => ls.get("prog:" + id, 0), setProg = (id, e) => ls.set("prog:" + id, e);
+navigator.storage?.persist?.();
+
+/* ---------- 內建示範（原創的小三角旗，不是任何書上的作品） ---------- */
+const DEMO = { format: FORMAT, id: "demo-pennant", title: "示範：小三角旗", demo: true,
+  info: [["說明", "這是內建的示範圖樣，用來試試看跟著鉤怎麼用。真正的作品請用「匯入作品檔」。"], ["鉤針", "5/0 號"], ["針法", "短針、長針"]],
+  start: [{ title: "做活結套在鉤針上", text: "線端留約 10cm，做一個活結套到鉤針上。" }, { title: "起 1 鎖針", text: "掛線、拉出，鉤 1 針鎖針。這 1 針是旗子的尖端。" }],
+  rows: [1, 3, 3, 5, 5, 7, 7, 9, 9, 11, 11].map((n, i) => ({ st: i % 2 ? "dc" : "sc", n })),
+  finish: { title: "完成", text: "把線頭藏進針目裡，小三角旗就完成了。", rotate: 0 } };
+
+function validate(p) {
+  if (!p || p.format !== FORMAT) throw "這不是跟著鉤的作品檔";
+  if (typeof p.id !== "string" || !p.id || typeof p.title !== "string") throw "作品檔缺少名稱";
+  if (!Array.isArray(p.rows) || !p.rows.length || p.rows.length > 400) throw "作品檔的段數不對";
+  p.rows.forEach(r => { if (!["sc", "dc"].includes(r.st) || !(r.n >= 1 && r.n <= 200 && Number.isInteger(r.n))) throw "作品檔的針數不對"; });
+  (p.pages || []).forEach(g => { if (typeof g.img !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(g.img)) throw "作品檔的書頁格式不對"; });
+  return p;
+}
+
+/* ---------- 作品清單 ---------- */
+async function renderList() {
+  const list = [DEMO, ...(await allPatterns()).sort((a, b) => a.title.localeCompare(b.title, "zh-Hant"))];
+  $("list").innerHTML = list.map(p => {
+    const m = model(p), e = Math.min(getProg(p.id), m.N - 1), pct = Math.round(e / (m.N - 1) * 100);
+    return `<article class="item"><h2>${esc(p.title)}</h2><div class="meta">${esc(e ? m.S[e].where.replace(/<[^>]+>/g, "") : "還沒開始")}・${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="acts"><button class="main" data-open="${esc(p.id)}">${e ? "繼續鉤" : "開始鉤"}</button>${e ? `<button data-reset="${esc(p.id)}">從頭</button>` : ""}${p.demo ? "" : `<button data-del="${esc(p.id)}">刪除</button>`}</div></article>`;
+  }).join("") + (list.length === 1 ? `<p class="empty">還沒有匯入作品。把收到的作品檔（.json）存到手機，按下面的「匯入作品檔」選它。</p>` : "");
+  renderList.map = Object.fromEntries(list.map(p => [p.id, p]));
+}
+$("list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const P = renderList.map;
+  if (b.dataset.open) openPlay(P[b.dataset.open]);
+  if (b.dataset.reset && confirm("把這件作品的進度歸零？")) { setProg(b.dataset.reset, 0); renderList(); }
+  if (b.dataset.del && confirm(`從這支裝置刪除「${P[b.dataset.del].title}」？進度也會一起刪掉。`)) { await delPattern(b.dataset.del); localStorage.removeItem("prog:" + b.dataset.del); renderList(); }
+});
+$("file").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j && j.format === BACKUP) { Object.entries(j.progress || {}).forEach(([id, e]) => Number.isInteger(e) && setProg(id, e)); alert("進度已還原。"); }
+    else { const p = validate(j); await putPattern(p); alert(`已匯入「${p.title}」。`); }
+    renderList();
+  } catch (e) { alert(typeof e === "string" ? e : "讀不懂這個檔案，請確認是跟著鉤的作品檔。"); }
+});
+$("backup").addEventListener("click", async () => {
+  const prog = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("prog:")) prog[k.slice(5)] = ls.get(k, 0); }
+  const file = new File([JSON.stringify({ format: BACKUP, saved: new Date().toISOString(), progress: prog })], "跟著鉤進度備份.json", { type: "application/json" });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: "跟著鉤進度備份" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+/* ---------- 圖樣 → 每一步 ---------- */
+const w = 10, HS = 9, HD = 22, TAU = 2 * Math.PI, A = -35 * Math.PI / 180, CA = Math.cos(A), SA = Math.sin(A);
+const lerp = (a, b, f) => a + (b - a) * f, lp = (p, q, f) => ({ x: lerp(p.x, q.x, f), y: lerp(p.y, q.y, f) });
+const ease = f => (f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f)), F = v => v.toFixed(1);
+const NAME = { sc: "短針", dc: "長針" };
+const modelCache = new Map();
+function model(P) {
+  if (modelCache.get(P.id)?.P === P) return modelCache.get(P.id);
+  const NR = P.rows.length, ROWS = [null];
+  let acc = 0, cu = 0;
+  for (let r = 1; r <= NR; r++) {
+    const { st, n } = P.rows[r - 1], sc = st === "sc", h = sc ? HS : HD, m = r > 1 ? P.rows[r - 2].n : 0;
+    const units = sc ? n + 1 : n > 1 ? n : 1;
+    const note = r === 1 ? "" : n > m ? `加 ${n - m} 針` : n < m ? `減 ${m - n} 針` : "";
+    ROWS.push({ r, n, m, st, sc, h, bot: acc, top: acc + h, dir: r % 2 ? -1 : 1, units, c0: cu, note, page: P.rows[r - 1].page ?? P.rowPage });
+    acc += h; cu += units;
+  }
+  const TOTAL = cu, TOP = ROWS[NR].top;
+  const xs = (r, i) => (i - (ROWS[r].n - 1) / 2) * w;
+  const order = r => { const a = [...Array(ROWS[r].n).keys()]; return ROWS[r].dir > 0 ? a : a.reverse(); };
+  function bases(r, i) {
+    if (r === 1) return [0];
+    const { n, m } = ROWS[r], X = j => xs(r - 1, j);
+    if (m === 1) return [X(0)];
+    if (n === m) return [X(i)];
+    if (n === 1) return [...Array(m).keys()].map(X);
+    if (n === m + 2) return [X(i <= 1 ? 0 : i >= n - 2 ? m - 1 : i - 1)];
+    if (n === m - 2) return i === 0 ? [X(0), X(1)] : i === n - 1 ? [X(m - 2), X(m - 1)] : [X(i + 1)];
+    return [X(Math.round(i * (m - 1) / (n - 1)))];
+  }
+  const g = { P, NR, ROWS, TOTAL, TOP, xs, order, bases };
+
+  // 步驟
+  const S = [], pg = x => x ?? P.rowPage;
+  (P.start || [{ title: "做活結套在鉤針上", text: "做一個活結套到鉤針上。" }, { title: "起 1 鎖針", text: "掛線、拉出，鉤 1 針鎖針。" }]).slice(0, 2).forEach((s, i) => S.push({ k: "body", c0: i - 2, c1: i - 1, where: "起針", title: s.title, text: s.text, say: s.title + "。" + s.text, page: pg(s.page) }));
+  for (let r = 1; r <= NR; r++) {
+    const R = ROWS[r], ord = order(r), nm = NAME[R.st], last = r === NR;
+    for (let u = 0; u < R.units; u++) {
+      let title, text, flag = "", k = 0;
+      if (R.sc && u === 0) { title = "立起 1 鎖針"; text = r === 1 ? "先鉤 1 鎖針立起，這針不算針數。" : "翻面，鉤 1 鎖針立起，這針不算針數。"; flag = r === 1 ? "" : "翻面"; }
+      else if (!R.sc && R.n === 1 && R.m > 1) { title = `長針 ${R.m} 併針`; text = `翻面，鉤 3 鎖針立起，再把前一段剩下的 ${R.m} 針一起併成 1 針。`; flag = "減針"; k = 1; }
+      else if (!R.sc && u === 0) {
+        k = 1; title = "立起 3 鎖針"; flag = "翻面";
+        text = (r === 1 ? "鉤 3 鎖針立起" : "翻面，鉤 3 鎖針立起") + "，這 3 針算這一段的第 1 針長針。";
+        if (R.n === R.m - 2) text += "這一端要減 1 針：下一針跳過 1 針，從前一段第 3 針開始鉤。";
+        if (R.n === R.m + 2) text += "這一端要加 1 針：下一針鉤在立起針同一針裡。";
+      } else {
+        const i = R.sc ? ord[u - 1] : ord[u]; k = R.sc ? u : u + 1;
+        const b = bases(r, i), pi = R.sc ? (u > 1 ? ord[u - 2] : null) : ord[u - 1], pb = pi == null ? null : bases(r, pi);
+        title = `${nm} 第 ${k}/${R.n} 針`;
+        if (r === 1) text = `鉤針插進起針的鎖針，鉤 1 針${nm}。`;
+        else if (R.m === 1 && R.n > 1) { text = `全部鉤在前一段那 1 針裡，這一段共 ${R.n} 針，鉤成扇形。`; flag = k > 1 ? "加針" : ""; }
+        else if (b.length === 2) { text = `${nm} 2 併針：前一段的 2 針併成 1 針，這一端少 1 針。`; flag = "減針"; }
+        else if (pb && pb.length === 1 && pb[0] === b[0]) { text = `加針：和前一針鉤在同一針裡，這一端多出 1 針。`; flag = "加針"; }
+        else text = `在前一段的針目上鉤 1 針${nm}。`;
+      }
+      if (last && u === R.units - 1) text += "剪線，把線頭穿過最後的線圈拉緊。";
+      const plain = !flag && u > 0 && r > 1 && !(last && u === R.units - 1);
+      const head = `第 ${r} 段・${R.n} 針` + (R.note ? `・${R.note}` : "");
+      S.push({ k: "body", r, u, c0: R.c0 + u, c1: R.c0 + u + 1, title, text, flag, page: R.page,
+        where: `<b>第 ${r}/${NR} 段</b>・${k ? `第 ${k}/${R.n} 針` : "立起"}`, head,
+        say: plain ? `${nm}，第 ${k} 針` : `${u === 0 ? `第 ${r} 段，${R.n} 針${R.note ? "，" + R.note : ""}。` : ""}${title}。${text}` });
+    }
+  }
+  const E = P.edging;
+  if (E && E.rows?.length) {
+    const sides = E.sides ?? 2, rep = E.repeats ?? 1;
+    for (let s = 0; s < sides; s++) E.rows.forEach((row, ri) => { for (let j = 0; j < rep; j++) S.push({ k: "edge", s, row: ri + 1, j, rep, title: `${row.title}（第 ${j + 1}/${rep} 個花樣）`, text: s && ri === 0 && j === 0 && E.otherSide ? E.otherSide : row.text, flag: j === 0 ? "緣編" : "", page: pg(E.page),
+      where: `<b>緣編</b>・${sides > 1 ? (s ? "另一邊" : "第一邊") + "・" : ""}第 ${ri + 1}/${E.rows.length} 段・第 ${j + 1}/${rep} 個`,
+      say: j === 0 ? `緣編，${row.title}。${s && ri === 0 && E.otherSide ? E.otherSide : row.text}` : `第 ${j + 1} 個花樣` }); });
+  }
+  const T = P.ties;
+  if (T && T.count) for (let q = 0; q < Math.min(2, T.count); q++) S.push({ k: "tie", q, title: `${T.title || "繫帶"}（第 ${q + 1}/${T.count} 條）`, text: T.text || "", page: pg(T.page), where: "<b>繫帶</b>", say: `${T.title || "繫帶"}，第 ${q + 1} 條。${T.text || ""}` });
+  const FN = P.finish || { title: "完成", text: "" };
+  S.push({ k: "finish", title: FN.title, text: FN.text, page: pg(FN.page), where: "<b>完成</b>", say: FN.title + "。" + FN.text });
+  g.S = S; g.N = S.length; g.firstEdge = S.findIndex(s => s.k !== "body");
+  modelCache.set(P.id, g);
+  return g;
+}
+
+/* ---------- 畫圖 ---------- */
+function coil(o, u, periods, r, d, e, front, dt = 0.35) {
+  const n = { x: -u.y, y: u.x }, t1 = TAU * periods, B = [], Fr = [];
+  let cur = null, side = null, p = o;
+  if (periods <= 0) return { b: "", f: "", end: o };
+  for (let t = 0; ; t = Math.min(t1, t + dt)) {
+    const a = r * t - d * Math.sin(t), b = e - e * Math.cos(t);
+    p = { x: o.x + a * u.x + b * n.x, y: o.y + a * u.y + b * n.y };
+    const f = front(b - e, n);
+    if (f !== side) { if (cur) cur.push(p); cur = [p]; (f ? Fr : B).push(cur); side = f; } else cur.push(p);
+    if (t >= t1) break;
+  }
+  const s = arr => arr.filter(q => q.length > 1).map(q => "M" + q.map(v => F(v.x) + " " + F(v.y)).join("L")).join("");
+  return { b: s(B), f: s(Fr), end: p };
+}
+const below = (b, n) => b * n.y > 0, left = (b, n) => b * n.x < 0;
+const Y = d => d ? `<path class="yo" d="${d}"/><path class="yi" d="${d}"/>` : "";
+const layer = list => Y(list.map(x => x.b).join("")) + Y(list.map(x => x.m).join("")) + Y(list.map(x => x.f).join(""));
+
+function painter(g) {
+  const { ROWS, NR, TOTAL, TOP, xs, order, bases, P } = g;
+  function unitTop(r, u) {
+    if (r < 1) return { x: 0, y: 3 };
+    const R = ROWS[r], ord = order(r);
+    if (R.sc && u === 0) return { x: xs(r, ord[0]) - R.dir * w * 0.45, y: -R.top };
+    return { x: xs(r, R.sc ? ord[u - 1] : ord[Math.min(u, R.n - 1)]), y: -R.top };
+  }
+  const prevTop = (r, u) => u > 0 ? unitTop(r, u - 1) : r > 1 ? unitTop(r - 1, ROWS[r - 1].units - 1) : { x: 0, y: 3 };
+  function unit(r, u, fr) {
+    const R = ROWS[r], ord = order(r), yt = -R.top, yb = -R.bot, o = { b: "", m: "", f: "" };
+    const from = r === 1 ? { x: 0, y: 1 } : unitTop(r - 1, ROWS[r - 1].units - 1);
+    const tie2 = (a, b) => `M${F(a.x)} ${F(a.y)}Q${F((a.x + b.x) / 2)} ${F(Math.max(a.y, b.y) + 1.5)} ${F(b.x)} ${F(b.y)}`;
+    if (R.sc && u === 0) {
+      const x = xs(r, ord[0]) - R.dir * w * 0.45, c = coil({ x: x - 1.8, y: yb }, { x: 0, y: -1 }, fr, R.h / TAU, R.h * 0.3, 1.8, left);
+      o.b = c.b; o.f = c.f; o.m = tie2(from, { x, y: yb + 0.5 });
+      if (fr > 0.8) o.m += `M${F(x)} ${F(yt + 1)}L${F(xs(r, ord[0]) - R.dir * w * 0.3)} ${F(yt + 1)}`;
+      return o;
+    }
+    const i = R.sc ? ord[u - 1] : ord[u], xt = xs(r, i);
+    if (!R.sc && u === 0 && R.n > 1) {
+      const c = coil({ x: xt - 2.5, y: yb }, { x: 0, y: -1 }, 3 * fr, R.h / 3 / TAU, R.h / 3 * 0.42, 2.5, left);
+      o.b = c.b; o.f = c.f; o.m = tie2(from, { x: xt, y: yb + 0.5 });
+    } else {
+      bases(r, i).forEach(bx => {
+        const B = { x: bx, y: yb - 1 }, T = lp(B, { x: xt, y: yt + 3 }, fr);
+        o.m += `M${F(bx - 1.8)} ${F(B.y)}L${F(T.x - 2.4)} ${F(T.y)}M${F(bx + 1.8)} ${F(B.y)}L${F(T.x + 2.4)} ${F(T.y)}`;
+        if (!R.sc && fr > 0.55) { const M = lp(B, { x: xt, y: yt + 3 }, 0.5); o.m += `M${F(M.x - 3.6)} ${F(M.y + 2.6)}L${F(M.x + 3.6)} ${F(M.y - 2.6)}`; }
+      });
+    }
+    if (fr > 0.7) { const edge = i === 0 || i === R.n - 1; const c = coil({ x: xt - w / 2, y: yt - 2.6 }, { x: 1, y: 0 }, 1, w / TAU, edge ? w * 0.3 : w * 0.55, 2.6, below); o.b += c.b; o.f += c.f; }
+    return o;
+  }
+  const rowCache = {};
+  const fullRow = r => rowCache[r] ??= `<g>${layer([...Array(ROWS[r].units).keys()].map(u => unit(r, u, 1)))}</g>`;
+
+  function sidePath(s) {
+    const pts = [{ x: 0, y: 6 }];
+    for (let r = 1; r <= NR; r++) { const R = ROWS[r], x = (R.n - 1) / 2 * w + w / 2 + 1.5; pts.push({ x: s ? x : -x, y: -(R.bot + R.top) / 2 }); }
+    pts.push({ x: 0, y: -TOP - 6 });
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    const at = d => { let i = 1; while (i < pts.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1] || 1), a = pts[i - 1], b = pts[i];
+      let tx = b.x - a.x, ty = b.y - a.y; const k = Math.hypot(tx, ty) || 1; tx /= k; ty /= k; let nx = -ty, ny = tx; if ((s && nx < 0) || (!s && nx > 0)) { nx = -nx; ny = -ny; }
+      return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), nx, ny }; };
+    return { len: L[L.length - 1], at };
+  }
+  const SIDES = [sidePath(0), sidePath(1)], REP = P.edging?.repeats ?? 1;
+  function edgeRep(s, row, j) {
+    const P2 = SIDES[s], unitL = P2.len / REP, out = [], style = Math.min(3, row);
+    if (style === 1) {
+      for (let h2 = 0; h2 < 2; h2++) { const q = j * 2 + h2, a = P2.at(q * unitL / 2 + 1), b = P2.at((q + 1) * unitL / 2 - 1), m = P2.at((q + 0.5) * unitL / 2), h = 7;
+        out.push(`M${F(a.x)} ${F(a.y)}Q${F(m.x + m.nx * h * 1.6)} ${F(m.y + m.ny * h * 1.6)} ${F(b.x)} ${F(b.y)}M${F(a.x - 1.6)} ${F(a.y - 1.6)}L${F(a.x + 1.6)} ${F(a.y + 1.6)}M${F(a.x - 1.6)} ${F(a.y + 1.6)}L${F(a.x + 1.6)} ${F(a.y - 1.6)}`); }
+    } else {
+      const c = P2.at((j + 0.25) * unitL), R2 = 17, base = { x: c.x + c.nx * 6, y: c.y + c.ny * 6 }, ang = Math.atan2(c.ny, c.nx);
+      if (style === 2) {
+        for (let q = 0; q < 5; q++) { const a = ang + (q - 2) * 0.42; out.push(`M${F(base.x)} ${F(base.y)}L${F(base.x + Math.cos(a) * R2)} ${F(base.y + Math.sin(a) * R2)}`); }
+        const m = P2.at((j + 0.75) * unitL); out.push(`M${F(m.x + m.nx * 9 - 1.8)} ${F(m.y + m.ny * 9 - 1.8)}l3.6 3.6m0 -3.6l-3.6 3.6`);
+      } else {
+        for (let q = 0; q < 5; q++) { const a = ang + (q - 2) * 0.42, e = { x: base.x + Math.cos(a) * (R2 + 4), y: base.y + Math.sin(a) * (R2 + 4) };
+          out.push(`M${F(e.x - 3 * Math.sin(a))} ${F(e.y + 3 * Math.cos(a))}a3 3 0 1 1 ${F(6 * Math.sin(a))} ${F(-6 * Math.cos(a))}`); }
+        const a0 = ang - 1.0, a1 = ang + 1.0, r3 = R2 + 1.5;
+        out.push(`M${F(base.x + Math.cos(a0) * r3)} ${F(base.y + Math.sin(a0) * r3)}A${r3} ${r3} 0 0 1 ${F(base.x + Math.cos(a1) * r3)} ${F(base.y + Math.sin(a1) * r3)}`);
+      }
+    }
+    return out.join("");
+  }
+  const edgeCache = {};
+  const edgeRow = (s, row, k) => edgeCache[`${s}-${row}-${k}`] ??= Y([...Array(k).keys()].map(j => edgeRep(s, row, j)).join(""));
+  const TIEN = P.ties?.chains ?? 0, TIE = TIEN * 8;
+  const tie = (f, up) => { const c = coil(up ? { x: -2, y: -TOP - 6 } : { x: -2, y: 6 }, { x: 0, y: up ? -1 : 1 }, TIEN * f, 8 / TAU, 4.2, 2, left, 0.7); return Y(c.b) + Y(c.f); };
+  return { unit, unitTop, prevTop, fullRow, edgeRow, edgeRep, tie, TIE };
+}
+
+/* ---------- 播放器 ---------- */
+const stage = $("stage");
+let G = null, PT = null, cur = 0, anim = 0, doneCount = 0, lastCam = null;
+function fit(x0, x1, y0, y1) {
+  const bw = stage.clientWidth || 300, bh = stage.clientHeight || 400, a = bw / bh;
+  let vw = x1 - x0, vh = y1 - y0; if (vw / vh > a) vh = vw / a; else vw = vh * a;
+  return [(x0 + x1) / 2 - vw / 2, (y0 + y1) / 2 - vh / 2, vw, vh];
+}
+const mix = (a, b, f) => a.map((v, i) => lerp(v, b[i], f));
+const halfW = () => Math.max(...G.ROWS.slice(1).map(R => R.n)) * w / 2 + 40;
+const camBody = () => fit(-halfW(), halfW(), -G.TOP - 50, 40);
+const camTies = () => fit(-halfW() - 20, halfW() + 20, -G.TOP - PT.TIE - 30, PT.TIE + 30);
+const camTurn = () => { const h = G.TOP / 2 + PT.TIE * 0.3 + 30; return fit(-h, h, -G.TOP / 2 - 150, -G.TOP / 2 + 150); };
+function setDone(R) {
+  const g = $("done");
+  while (doneCount < R) { doneCount++; g.insertAdjacentHTML("beforeend", PT.fullRow(doneCount)); }
+  while (doneCount > R) { g.lastElementChild.remove(); doneCount--; }
+}
+const hookSVG = t => `<g transform="translate(${F(t.x)} ${F(t.y)}) rotate(-35)"><rect x="52" y="-4.5" width="130" height="9" rx="4.5" fill="var(--plum)"/><rect x="1.5" y="-2" width="56" height="4" rx="2" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/><circle cx="1.5" cy="0" r="2.4" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/>${Y("M8 -5.5A2.4 5.5 0 1 1 8 5.5A2.4 5.5 0 1 1 8 -5.5")}</g>`;
+const TAIL = Y(`M-4 6C-18 18 -8 36 -26 50`);
+function bodyAt(c) {
+  const { ROWS, NR, TOTAL } = G;
+  $("found").innerHTML = c > -2 ? `<g opacity="${F(Math.min(1, c + 2))}">${TAIL}<circle cx="-3" cy="6" r="3" fill="var(--yarn)" stroke="var(--yarnd)" stroke-width="1"/></g>` + (c > -1 ? (() => { const k = coil({ x: -w / 2, y: 0.5 }, { x: 1, y: 0 }, Math.min(1, c + 1), w / TAU, w * 0.55, 2.6, below); return Y(k.b) + Y(k.f); })() : "") : "";
+  let r = 1; while (r < NR && c >= ROWS[r].c0 + ROWS[r].units) r++;
+  const R = ROWS[r], local = Math.max(0, c - R.c0), u = Math.min(R.units - 1, Math.floor(local)), fr = c >= TOTAL ? 1 : local - u;
+  let hook;
+  if (c <= 0) { setDone(0); $("part").innerHTML = ""; hook = { x: 2, y: c > -1 ? -2 : 4 }; }
+  else if (c >= TOTAL) { setDone(NR); $("part").innerHTML = ""; hook = PT.unitTop(NR, ROWS[NR].units - 1); }
+  else {
+    setDone(r - 1);
+    const list = [...Array(u).keys()].map(k => PT.unit(r, k, 1));
+    $("part").innerHTML = layer(list) + layer([PT.unit(r, u, Math.max(0.02, fr))]);
+    hook = lp(PT.prevTop(r, u), PT.unitTop(r, u), Math.min(1, fr * 1.3));
+  }
+  const n = Math.max(R.n, r > 1 ? ROWS[r - 1].n : 1), vw = Math.min(360, Math.max(110, n * w + 80));
+  return { hook, cam: fit(-vw / 2, vw / 2, hook.y - vw * 0.35, hook.y + vw * 0.75) };
+}
+function draw(e, f) {
+  const st = G.S[e], fe = ease(f);
+  let cam, hook = null;
+  if (st.k === "body") {
+    ({ hook, cam } = bodyAt(lerp(st.c0, st.c1, fe)));
+    $("edge").innerHTML = ""; $("ties").innerHTML = ""; $("fab").removeAttribute("transform");
+  } else {
+    setDone(G.NR); $("part").innerHTML = ""; $("found").innerHTML = TAIL;
+    let html = "";
+    if (G.P.edging?.rows) {
+      const rows = G.P.edging.rows.length, sides = G.P.edging.sides ?? 2;
+      for (let s = 0; s < sides; s++) for (let row = 1; row <= rows; row++) {
+        const idx = s * rows + row - 1, ci = st.k === "edge" ? st.s * rows + st.row - 1 : 1e9;
+        if (idx < ci) html += PT.edgeRow(s, row, st.rep ?? G.P.edging.repeats ?? 1);
+        else if (idx === ci) html += PT.edgeRow(s, row, st.j) + `<g opacity="${F(fe)}">${Y(PT.edgeRep(s, row, st.j))}</g>`;
+      }
+    }
+    $("edge").innerHTML = html;
+    const tf = q => st.k === "tie" ? (q < st.q ? 1 : q === st.q ? fe : 0) : st.k === "finish" ? 1 : 0;
+    const nT = Math.min(2, G.P.ties?.count ?? 0);
+    $("ties").innerHTML = [...Array(nT).keys()].map(q => tf(q) > 0 ? PT.tie(tf(q), q === 1) : "").join("");
+    const rot = st.k === "finish" ? (G.P.finish?.rotate ?? 0) * fe : 0;
+    if (rot) $("fab").setAttribute("transform", `rotate(${F(rot)} 0 ${F(-G.TOP / 2)})`); else $("fab").removeAttribute("transform");
+    const target = st.k === "edge" ? camBody() : st.k === "tie" ? camTies() : (nT ? camTurn() : camBody());
+    const prevK = e > 0 ? G.S[e - 1].k : "body";
+    const from = prevK === st.k && st.k !== "tie" ? target : prevK === "body" ? bodyAt(G.TOTAL).cam : prevK === "edge" ? camBody() : prevK === "tie" ? camTies() : target;
+    if (prevK === "body") { setDone(G.NR); $("part").innerHTML = ""; $("found").innerHTML = TAIL; }
+    cam = st.k === "tie" && prevK === "tie" ? target : mix(from, target, fe);
+  }
+  stage.setAttribute("viewBox", cam.map(F).join(" "));
+  if (hook) {
+    const ball = { x: cam[0] + cam[2] * 0.91, y: cam[1] + cam[3] - cam[2] * 0.09 }, rb = cam[2] * 0.055, l = { x: hook.x + 8 * CA - 5.5 * SA, y: hook.y + 8 * SA + 5.5 * CA };
+    $("hk").innerHTML = Y(`M${F(l.x)} ${F(l.y)}C${F(l.x + 20)} ${F(l.y + 30)} ${F(ball.x - 30)} ${F(ball.y - 10)} ${F(ball.x)} ${F(ball.y)}`) + `<circle cx="${F(ball.x)}" cy="${F(ball.y)}" r="${F(rb)}" fill="var(--yarn)" stroke="var(--yarnd)" stroke-width="${F(rb * 0.08)}"/>` + hookSVG(hook);
+  } else $("hk").innerHTML = "";
+}
+function labels(e) {
+  const st = G.S[e];
+  $("where").innerHTML = st.where + (st.flag ? `<span class="flag">${esc(st.flag)}</span>` : "");
+  $("title").textContent = st.title; $("text").textContent = st.text;
+  $("next").textContent = e >= G.N - 1 ? "完成" : st.k === "body" && G.S[e + 1]?.k === "body" ? "下一針 ›" : "下一步 ›";
+  $("next").disabled = e >= G.N - 1; $("prev").disabled = e <= 0;
+  $("fill").style.width = (e / (G.N - 1) * 100).toFixed(1) + "%";
+  $("pct").textContent = Math.round(e / (G.N - 1) * 100) + "%";
+  $("jump").value = String(jumpIndex(e));
+  $("pagesBtn").textContent = st.page ? `p.${st.page}` : "書頁";
+}
+function show(e, playIt = true) {
+  cur = Math.max(0, Math.min(G.N - 1, e)); setProg(G.P.id, cur);
+  cancelAnimationFrame(anim); labels(cur); speak(G.S[cur].say);
+  if (!playIt || reduced()) { draw(cur, 1); return; }
+  const t0 = performance.now(), D = G.S[cur].k === "edge" ? 700 : G.S[cur].k === "body" ? 1100 : 1600;
+  const tick = now => { const f = Math.min(1, (now - t0) / D); draw(cur, f); if (f < 1) anim = requestAnimationFrame(tick); };
+  draw(cur, 0); anim = requestAnimationFrame(tick);
+}
+// 跳到：起針、每一段、緣編、繫帶、完成
+let JUMPS = [];
+function buildJump() {
+  JUMPS = []; const S = G.S;
+  JUMPS.push(["起針", 0]);
+  for (let r = 1; r <= G.NR; r++) JUMPS.push([`第 ${r} 段（${G.ROWS[r].n} 針${G.ROWS[r].note ? "・" + G.ROWS[r].note : ""}）`, S.findIndex(s => s.r === r)]);
+  const fe = S.findIndex(s => s.k === "edge"), ft = S.findIndex(s => s.k === "tie");
+  if (fe >= 0) JUMPS.push(["緣編", fe]);
+  if (ft >= 0) JUMPS.push(["繫帶", ft]);
+  JUMPS.push(["完成", G.N - 1]);
+  $("jump").innerHTML = JUMPS.map(([l], i) => `<option value="${i}">${esc(l)}</option>`).join("");
+}
+const jumpIndex = e => JUMPS.reduce((a, x, i) => (e >= x[1] ? i : a), 0);
+$("jump").addEventListener("change", () => show(JUMPS[+$("jump").value][1]));
+$("next").addEventListener("click", () => show(cur + 1));
+$("prev").addEventListener("click", () => show(cur - 1));
+$("replay").addEventListener("click", () => show(cur));
+addEventListener("keydown", ev => {
+  if ($("play").hidden || !$("pages").hidden || !$("info").hidden || ev.target.tagName === "SELECT") return;
+  if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "Enter") { ev.preventDefault(); if (cur < G.N - 1) show(cur + 1); }
+  if (ev.key === "ArrowLeft") { ev.preventDefault(); if (cur > 0) show(cur - 1); }
+});
+addEventListener("resize", () => { if (G && !$("play").hidden) draw(cur, 1); });
+
+/* ---------- 唸出步驟 ---------- */
+let soundOn = ls.get("sound", false), voice = null;
+const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', SOUND_OFF = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+function pickVoice() { const vs = speechSynthesis.getVoices(); voice = vs.find(v => v.lang === "zh-TW") || vs.find(v => /^zh[-_](TW|Hant)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function paintSound() {
+  $("soundIcon").innerHTML = soundOn ? SOUND_ON : SOUND_OFF;
+  $("sound").classList.toggle("on", soundOn); $("sound").setAttribute("aria-pressed", soundOn);
+  $("sound").setAttribute("aria-label", soundOn ? "唸出步驟：開" : "唸出步驟：關");
+}
+function speak(t) {
+  if (!soundOn || !("speechSynthesis" in window) || !t) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = "zh-TW"; if (voice) u.voice = voice; u.rate = 1.05;
+  speechSynthesis.speak(u);
+}
+$("sound").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) { alert("這個瀏覽器不支援唸出文字。"); return; }
+  soundOn = !soundOn; ls.set("sound", soundOn); paintSound();
+  if (soundOn) speak(G.S[cur].say); else speechSynthesis.cancel();
+});
+paintSound();
+
+/* ---------- 螢幕不自動關 ---------- */
+let lock = null;
+const wake = async () => { try { if ("wakeLock" in navigator && !$("play").hidden && document.visibilityState === "visible") lock = await navigator.wakeLock.request("screen"); } catch {} };
+document.addEventListener("visibilitychange", wake);
+
+/* ---------- 開啟、關閉 ---------- */
+function openPlay(P) {
+  G = model(P); PT = painter(G); doneCount = 0;
+  $("done").innerHTML = ""; $("part").innerHTML = ""; $("edge").innerHTML = ""; $("ties").innerHTML = "";
+  $("ptitle").textContent = P.title; $("pagesBtn").hidden = !(P.pages && P.pages.length);
+  buildJump();
+  $("lib").hidden = true; $("play").hidden = false;
+  history.pushState({ play: P.id }, "", "#" + encodeURIComponent(P.id));
+  wake();
+  requestAnimationFrame(() => show(Math.min(getProg(P.id), G.N - 1), false));
+}
+function closePlay() {
+  cancelAnimationFrame(anim); if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("play").hidden = true; $("lib").hidden = false; lock?.release?.(); lock = null; renderList();
+}
+$("back").addEventListener("click", () => history.state?.play ? history.back() : closePlay());
+addEventListener("popstate", () => { $("pages").hidden = true; $("info").hidden = true; if (!$("play").hidden) closePlay(); });
+
+/* ---------- 書頁、資訊 ---------- */
+let pageZoom = false;
+function openPages() {
+  const pages = G.P.pages || [], want = G.S[cur].page, start = Math.max(0, pages.findIndex(p => String(p.page) === String(want)));
+  $("pageTabs").innerHTML = pages.map((p, i) => `<button data-i="${i}">${esc(p.label || "第 " + (i + 1) + " 頁")}</button>`).join("");
+  const pick = i => { $("pageBody").innerHTML = `<img src="${pages[i].img}" alt="${esc(pages[i].label || "")}" class="${pageZoom ? "zoom" : ""}">`; $("pageTabs").querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i)); };
+  $("pageTabs").onclick = ev => { const b = ev.target.closest("button"); if (b) pick(+b.dataset.i); };
+  $("pageBody").onclick = ev => { if (ev.target.tagName === "IMG") { pageZoom = !pageZoom; ev.target.classList.toggle("zoom", pageZoom); } };
+  pick(start); $("pagesTitle").textContent = "書頁（點圖放大縮小）"; $("pages").hidden = false;
+}
+$("pagesBtn").addEventListener("click", openPages);
+$("pagesClose").addEventListener("click", () => { $("pages").hidden = true; });
+$("infoBtn").addEventListener("click", () => {
+  const P = G.P, rows = [...(P.info || [])];
+  rows.push(["段數", `${G.NR} 段`], ["步驟", `共 ${G.N} 步（一針一步）`]);
+  $("infoTitle").textContent = P.title;
+  $("infoList").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("info").hidden = false;
+});
+$("infoClose").addEventListener("click", () => { $("info").hidden = true; });
+
+renderList();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
