@@ -1,20 +1,18 @@
-/* 配色：取自和田三造《配色事典》的雙色配色。
-   介面只用「一個中性色＋一個主色」：中性色當底和文字，主色只用在主要按鈕、進度和毛線。
-   --p1、--p2 是書上原本的兩個顏色（用在色票）。 */
-:root{color-scheme:light dark;--serif:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC",serif;--sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-  --bg:#FFFFFF;--surface:#FFFFFF;--stage:#FFFFFF;--ink:#262626;--soft:#6B6B6B;--line:#E6E6E6;--sheet:#111111;
-  --steel:#C8C8C8;--steeld:#7A7A7A;--handle:#3A3A3A}
-
-/* No.55 舊玫瑰＋白（預設） */
-:root,:root[data-pal="55"]{--p1:#D46D7A;--p2:#FFFFFF;--accent:#D46D7A;--onaccent:#2E1014;--yarn:#E08A95;--yarnd:#9C4350}
-/* No.30 龐貝紅＋礦物灰 */
-:root[data-pal="30"]{--p1:#AB2439;--p2:#A2B0AD;--accent:#AB2439;--onaccent:#FFFFFF;--yarn:#C44A5C;--yarnd:#6E1222;--line:#E3E8E7;--soft:#67716F;--bg:#F7F8F8}
-/* No.69 暖灰＋黑 */
-:root[data-pal="69"]{--p1:#A1A39A;--p2:#111314;--accent:#111314;--onaccent:#FFFFFF;--yarn:#B4B6AD;--yarnd:#55574F;--line:#E7E7E3;--soft:#6A6B64;--bg:#F8F8F6}
-
+/* 配色：和田三造《配色事典》No.221
+   Carmine Red #A62C37・Neutral Gray #B6BFC1・Black #111314
+   中性灰當底，黑色當文字和按鈕，胭脂紅只用在毛線、進度和加減針標籤。
+   卡片和線條是同一個灰調亮或調暗，不另外加顏色。 */
+:root{color-scheme:light dark;
+  --serif:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC",serif;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --p1:#B6BFC1;--p2:#111314;--p3:#A62C37;
+  --bg:#B6BFC1;--surface:#C9D0D1;--stage:#CDD3D4;--ink:#111314;--soft:#3A3F41;--line:#9BA4A6;
+  --btn:#111314;--onbtn:#E3E7E8;--accent:#A62C37;--onaccent:#F1F3F3;
+  --tagline:#A62C37;--ontag:#111314;
+  --yarn:#A62C37;--yarnd:#4A1218;--handle:#111314;--steel:#E1E5E6;--steeld:#5E6668;--sheet:#111314}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#161616;--surface:#1F1F1F;--stage:#1B1B1B;--ink:#EDEDED;--soft:#A3A3A3;--line:#333333;--sheet:#0A0A0A;--steel:#BDBDBD;--steeld:#6A6A6A;--handle:#9A9A9A}
-  :root[data-pal="30"]{--bg:#161818;--line:#323736;--soft:#A3ACAA;--accent:#D0485C;--onaccent:#FFFFFF;--yarn:#D35A6C;--yarnd:#5A0F1C}
-  :root[data-pal="69"]{--bg:#161615;--line:#34342F;--soft:#A6A79F;--accent:#E9E9E4;--onaccent:#111314;--yarn:#B4B6AD;--yarnd:#45473F}
-  :root,:root[data-pal="55"]{--yarnd:#7E3340}
+  :root{--bg:#111314;--surface:#1C1F20;--stage:#181B1C;--ink:#B6BFC1;--soft:#8B9395;--line:#2E3334;
+    --btn:#B6BFC1;--onbtn:#111314;--accent:#C2404C;--onaccent:#F1F3F3;
+    --tagline:#C2404C;--ontag:#D5DBDC;
+    --yarn:#C2404C;--yarnd:#3A0D12;--handle:#B6BFC1;--steel:#C9CFD0;--steeld:#5E6668;--sheet:#08090A}
 }
