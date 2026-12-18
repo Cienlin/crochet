@@ -1,45 +1,20 @@
-/* 配色：取自和田三造《配色事典》的三組配色。
-   --p1…--p4 是書上原本的顏色（用在配色色票），其他是從這幾個顏色調出來的介面用色。 */
-:root{color-scheme:light dark;--serif:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC",serif;--sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--steel:#C9CDC4;--steeld:#6F7768}
+/* 配色：取自和田三造《配色事典》的雙色配色。
+   介面只用「一個中性色＋一個主色」：中性色當底和文字，主色只用在主要按鈕、進度和毛線。
+   --p1、--p2 是書上原本的兩個顏色（用在色票）。 */
+:root{color-scheme:light dark;--serif:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC",serif;--sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --bg:#FFFFFF;--surface:#FFFFFF;--stage:#FFFFFF;--ink:#262626;--soft:#6B6B6B;--line:#E6E6E6;--sheet:#111111;
+  --steel:#C8C8C8;--steeld:#7A7A7A;--handle:#3A3A3A}
 
-/* No.321 淺褐灰・硫磺黃・深石板橄欖・鼠尾草藍（預設） */
-:root,:root[data-pal="321"]{
-  --p1:#B59392;--p2:#F5ECC2;--p3:#253122;--p4:#97ACC8;
-  --bg:#F5ECC2;--surface:#FBF7E6;--stage:#FDFAEE;--ink:#253122;--soft:#5C634E;--line:#DED4A9;
-  --accent:#97ACC8;--onaccent:#1B2419;--tag:#B59392;--ontag:#1B2419;
-  --band:#253122;--onband:#F5ECC2;--sheet:#141A12;
-  --yarn:#C4A3A2;--yarnd:#6E4F4E;--handle:#253122;
-}
-/* No.126 象牙黃・黃土・深里昂藍 */
-:root[data-pal="126"]{
-  --p1:#EBD3A2;--p2:#E2B540;--p3:#1C4286;--p4:#EBD3A2;
-  --bg:#EFDDB4;--surface:#FAF2DF;--stage:#FCF7EA;--ink:#163671;--soft:#4F5F83;--line:#DCC593;
-  --accent:#E2B540;--onaccent:#10275A;--tag:#1C4286;--ontag:#FAF2DF;
-  --band:#1C4286;--onband:#EBD3A2;--sheet:#0A1630;
-  --yarn:#8DA6DA;--yarnd:#1C4286;--handle:#E2B540;
-}
-/* No.166 石榴粉・拿坡里黃・深石板綠 */
-:root[data-pal="166"]{
-  --p1:#F48067;--p2:#FBE6A0;--p3:#112F2C;--p4:#FBE6A0;
-  --bg:#FBE6A0;--surface:#FFF7DB;--stage:#FFFAEA;--ink:#112F2C;--soft:#47605C;--line:#E9D48E;
-  --accent:#F48067;--onaccent:#0B201E;--tag:#112F2C;--ontag:#FBE6A0;
-  --band:#112F2C;--onband:#FBE6A0;--sheet:#071514;
-  --yarn:#F48067;--yarnd:#8E3524;--handle:#112F2C;
-}
+/* No.55 舊玫瑰＋白（預設） */
+:root,:root[data-pal="55"]{--p1:#D46D7A;--p2:#FFFFFF;--accent:#D46D7A;--onaccent:#2E1014;--yarn:#E08A95;--yarnd:#9C4350}
+/* No.30 龐貝紅＋礦物灰 */
+:root[data-pal="30"]{--p1:#AB2439;--p2:#A2B0AD;--accent:#AB2439;--onaccent:#FFFFFF;--yarn:#C44A5C;--yarnd:#6E1222;--line:#E3E8E7;--soft:#67716F;--bg:#F7F8F8}
+/* No.69 暖灰＋黑 */
+:root[data-pal="69"]{--p1:#A1A39A;--p2:#111314;--accent:#111314;--onaccent:#FFFFFF;--yarn:#B4B6AD;--yarnd:#55574F;--line:#E7E7E3;--soft:#6A6B64;--bg:#F8F8F6}
+
 @media (prefers-color-scheme:dark){
-  :root,:root[data-pal="321"]{
-    --bg:#1A2218;--surface:#232E21;--stage:#202A1E;--ink:#F5ECC2;--soft:#BDB894;--line:#3A4736;
-    --onaccent:#141A12;--ontag:#141A12;--band:#253122;--sheet:#0E120D;
-    --yarn:#CDAEAD;--yarnd:#5A3F3E;--handle:#97ACC8;--steel:#B5BAAE;--steeld:#596151;
-  }
-  :root[data-pal="126"]{
-    --bg:#0E2149;--surface:#162E5E;--stage:#122852;--ink:#EBD3A2;--soft:#B6AE96;--line:#284682;
-    --tag:#EBD3A2;--ontag:#0E2149;--onaccent:#0E2149;--band:#1C4286;--sheet:#071026;
-    --yarn:#9BB2E2;--yarnd:#0A1A3E;--handle:#E2B540;--steel:#B5BAC4;--steeld:#55607A;
-  }
-  :root[data-pal="166"]{
-    --bg:#0B201E;--surface:#123330;--stage:#0F2B28;--ink:#FBE6A0;--soft:#B9C3A4;--line:#24504B;
-    --tag:#FBE6A0;--ontag:#0B201E;--onaccent:#0B201E;--band:#112F2C;--sheet:#051110;
-    --yarn:#F7937D;--yarnd:#5E2216;--handle:#F48067;--steel:#B5BFBC;--steeld:#526864;
-  }
+  :root{--bg:#161616;--surface:#1F1F1F;--stage:#1B1B1B;--ink:#EDEDED;--soft:#A3A3A3;--line:#333333;--sheet:#0A0A0A;--steel:#BDBDBD;--steeld:#6A6A6A;--handle:#9A9A9A}
+  :root[data-pal="30"]{--bg:#161818;--line:#323736;--soft:#A3ACAA;--accent:#D0485C;--onaccent:#FFFFFF;--yarn:#D35A6C;--yarnd:#5A0F1C}
+  :root[data-pal="69"]{--bg:#161615;--line:#34342F;--soft:#A6A79F;--accent:#E9E9E4;--onaccent:#111314;--yarn:#B4B6AD;--yarnd:#45473F}
+  :root,:root[data-pal="55"]{--yarnd:#7E3340}
 }
