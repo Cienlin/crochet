@@ -45,6 +45,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tools>*{flex:1 1 140px}
 .note{padding:14px max(14px,4vw) 0;color:var(--soft);font-size:14px;max-width:760px}
 .empty{color:var(--soft);padding:8px 2px}
+.ver{padding:18px max(14px,4vw) 0;margin:0;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 
 /* 跟著鉤 */
 #play{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 10px)}
@@ -116,6 +117,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <a class="btn" href="stitches.html">基本針法圖解</a>
   </div>
   <p class="note">匯入的作品檔和進度只存在這個瀏覽器裡，不會上傳到任何地方。清除 Safari 網站資料後要重新匯入；先按「備份進度」存一份，之後用「匯入作品檔」選備份檔就能還原。</p>
+  <p class="ver" id="ver"></p>
 </main>
 
 <section id="play" hidden aria-label="跟著鉤">
@@ -161,6 +163,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+// 版本號：每次改版都要一起改 sw.js 的 CACHE 和 README 的更新紀錄
+const VERSION = "1.2.0", BUILT = "2026-12-18";
 const FORMAT = "crochet-follow/1", BACKUP = "crochet-follow-progress/1";
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -615,13 +619,14 @@ $("pagesBtn").addEventListener("click", openPages);
 $("pagesClose").addEventListener("click", () => { $("pages").hidden = true; });
 $("infoBtn").addEventListener("click", () => {
   const P = G.P, rows = [...(P.info || [])];
-  rows.push(["段數", `${G.NR} 段`], ["步驟", `共 ${G.N} 步（一針一步）`]);
+  rows.push(["段數", `${G.NR} 段`], ["步驟", `共 ${G.N} 步（一針一步）`], ["網站版本", `${VERSION}（${BUILT}）`]);
   $("infoTitle").textContent = P.title;
   $("infoList").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   $("info").hidden = false;
 });
 $("infoClose").addEventListener("click", () => { $("info").hidden = true; });
 
+$("ver").textContent = `跟著鉤 版本 ${VERSION}（${BUILT}）`;
 renderList();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
