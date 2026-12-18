@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="theme.css">
-<script>try{document.documentElement.dataset.pal="221"}catch(e){}</script>
+<script>try{document.documentElement.dataset.pal="221";var t=localStorage.getItem("look");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -55,6 +55,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tools>*{flex:1 1 140px}
 .note{color:var(--soft);font-size:14px;margin:14px 0 0}
 .empty{color:var(--soft);margin:4px 2px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;background:transparent;min-height:46px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-checked=true]{background:var(--btn);color:var(--onbtn);font-weight:700}
 .pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pal .plate i{flex:1}
 .pal{display:grid;gap:8px;padding:8px 8px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-align:left;align-content:start;min-height:0}
@@ -137,6 +141,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <a class="btn" href="stitches.html">基本針法圖解</a>
     </div>
     <p class="note">匯入的作品檔和進度只存在這個瀏覽器裡，不會上傳到任何地方。清除 Safari 網站資料後要重新匯入；先按「備份進度」存一份，之後用「匯入作品檔」選備份檔就能還原。</p>
+    <h2 class="sec">外觀</h2>
+    <div class="seg" id="look" role="radiogroup" aria-label="外觀">
+      <button role="radio" data-look="auto">跟著手機</button>
+      <button role="radio" data-look="light">亮色</button>
+      <button role="radio" data-look="dark">暗色</button>
+    </div>
     <p class="note">配色取自和田三造《配色事典》No.221：中性灰、黑、胭脂紅。</p>
     <p class="ver" id="ver"></p>
   </div>
@@ -186,7 +196,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 "use strict";
 const $ = id => document.getElementById(id);
 // 版本號：每次改版都要一起改 sw.js 的 CACHE 和 README 的更新紀錄
-const VERSION = "1.5.0", BUILT = "2026-12-18";
+const VERSION = "1.5.1", BUILT = "2026-12-18";
 const FORMAT = "crochet-follow/1", BACKUP = "crochet-follow-progress/1";
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -662,6 +672,18 @@ function applyPal(id) {
   if (G && !$("play").hidden) draw(cur, 1);
 }
 applyPal(document.documentElement.dataset.pal);
+
+/* ---------- 外觀：跟著手機、亮色、暗色 ---------- */
+function applyLook(v) {
+  if (v === "light" || v === "dark") document.documentElement.dataset.theme = v; else { v = "auto"; delete document.documentElement.dataset.theme; }
+  try { localStorage.setItem("look", v); } catch {}
+  $("look").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.look === v));
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (G && !$("play").hidden) draw(cur, 1);
+}
+$("look").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) applyLook(b.dataset.look); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => applyLook(localStorage.getItem("look") || "auto"));
+applyLook((() => { try { return localStorage.getItem("look") || "auto"; } catch { return "auto"; } })());
 renderList();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>

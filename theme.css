@@ -10,8 +10,14 @@
   --btn:#111314;--onbtn:#E3E7E8;--accent:#A62C37;--onaccent:#F1F3F3;
   --tagline:#A62C37;--ontag:#111314;
   --yarn:#A62C37;--yarnd:#4A1218;--handle:#111314;--steel:#E1E5E6;--steeld:#5E6668;--sheet:#111314}
+/* 外觀：自動跟著手機，或在清單頁指定亮色、暗色 */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111314;--surface:#1C1F20;--stage:#181B1C;--ink:#B6BFC1;--soft:#8B9395;--line:#2E3334;
+    --btn:#B6BFC1;--onbtn:#111314;--accent:#C2404C;--onaccent:#F1F3F3;
+    --tagline:#C2404C;--ontag:#D5DBDC;
+    --yarn:#C2404C;--yarnd:#3A0D12;--handle:#B6BFC1;--steel:#C9CFD0;--steeld:#5E6668;--sheet:#08090A}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#111314;--surface:#1C1F20;--stage:#181B1C;--ink:#B6BFC1;--soft:#8B9395;--line:#2E3334;
+  :root:not([data-theme="light"]){--bg:#111314;--surface:#1C1F20;--stage:#181B1C;--ink:#B6BFC1;--soft:#8B9395;--line:#2E3334;
     --btn:#B6BFC1;--onbtn:#111314;--accent:#C2404C;--onaccent:#F1F3F3;
     --tagline:#C2404C;--ontag:#D5DBDC;
     --yarn:#C2404C;--yarnd:#3A0D12;--handle:#B6BFC1;--steel:#C9CFD0;--steeld:#5E6668;--sheet:#08090A}
