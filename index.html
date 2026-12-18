@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>跟著鉤</title>
 <meta name="description" content="一針一步的鉤織跟著鉤播放器。作品檔匯入後只存在你自己的裝置上。">
-<meta name="theme-color" content="#5B2449">
+<meta name="theme-color" content="#253122">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,62 +13,78 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="theme.css">
+<script>try{document.documentElement.dataset.pal=localStorage.getItem("pal")||"321"}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--plum:#5B2449;--gold:#EDB63E;--deep:#3A1230;--bg:light-dark(#F7F1F5,#1E0B18);--card:light-dark(#FFFFFF,#2E1226);--ink:light-dark(#2A1024,#F6ECF2);--soft:light-dark(#6F5466,#C9B3C1);--line:light-dark(#E6D6E0,#4A2440);--stage:light-dark(#FFFBF6,#22101C);--yarn:light-dark(#BFA2E0,#C7ADE8);--yarnd:light-dark(#6B4A99,#5B3D86);--steel:light-dark(#C9CED6,#B8BEC8);--steeld:light-dark(#7C8494,#5D6574)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-button,select,label.btn,a.btn{text-decoration:none;font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible,label.btn:focus-within,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.main{background:var(--gold);color:var(--deep);border:0;font-weight:700}
-.icon{width:44px;padding:0;flex:none}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.02em}
+button,select,label.btn,a.btn{text-decoration:none;font:inherit;cursor:pointer;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,label.btn:focus-within,a.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);color:var(--onaccent);border-color:transparent;font-weight:700}
+.icon{width:46px;padding:0;flex:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .yo{fill:none;stroke:var(--yarnd);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .yi{fill:none;stroke:var(--yarn);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
+/* 配色色票：書上的顏色一塊一塊排開，像《配色事典》的色票頁 */
+.plate{display:flex;gap:4px}
+.plate i{flex:1;border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}
 
 /* 作品清單 */
 #lib{min-height:100%;padding-bottom:40px}
-.top{background:var(--plum);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) max(18px,5vw) 24px}
-.top h1{margin:0;font-size:36px;line-height:1.1}
-.top p{margin:8px 0 0;color:#ffffffd0;max-width:60ch}
-.list{padding:18px max(14px,4vw);display:grid;gap:12px;max-width:760px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px}
-.item h2{margin:0;font-size:21px;line-height:1.25}
-.item .meta{color:var(--soft);font-size:15px}
-.item .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.item .bar i{display:block;height:100%;background:var(--gold)}
+.top{background:var(--band);color:var(--onband);padding:calc(env(safe-area-inset-top) + 26px) max(20px,5vw) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:start}
+.top .no{display:grid;gap:5px;justify-items:end;padding-top:6px}
+.top .no .plate{width:104px;height:44px}
+.top .no small{font-family:var(--serif);font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
+.top h1{margin:0;font-size:44px;line-height:1.05}
+.top p{grid-column:1/3;margin:6px 0 0;opacity:.82;max-width:30em;font-size:16px}
+.wrap{max-width:760px;padding:0 max(14px,4vw)}
+.sec{font-size:19px;margin:26px 0 10px}
+.list{display:grid;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:grid;gap:10px}
+.item h2{margin:0;font-size:23px;line-height:1.25}
+.item .meta{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+.item .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.item .bar i{display:block;height:100%;background:var(--accent)}
 .item .acts{display:flex;gap:8px;flex-wrap:wrap}
 .item .acts .main{flex:1}
-.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(14px,4vw);max-width:760px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tools>*{flex:1 1 140px}
-.note{padding:14px max(14px,4vw) 0;color:var(--soft);font-size:14px;max-width:760px}
-.empty{color:var(--soft);padding:8px 2px}
-.ver{padding:18px max(14px,4vw) 0;margin:0;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:14px;margin:14px 0 0}
+.empty{color:var(--soft);margin:4px 2px}
+.pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pal{display:grid;gap:8px;padding:8px 8px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-align:left;align-content:start;min-height:0}
+.pal .plate{display:flex;height:40px}
+.pal b{font-family:var(--serif);font-size:15px;font-variant-numeric:tabular-nums}
+.pal span{font-size:13px;color:var(--soft);line-height:1.35;display:block}
+.pal[aria-pressed=true]{border:2px solid var(--ink);padding:7px 7px 9px}
+.ver{margin:22px 0 0;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 
 /* 跟著鉤 */
 #play{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 10px)}
 .bar1{display:flex;gap:6px;align-items:center}
-.bar1 .ttl{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-.bar1 button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.bar1 .ttl{flex:1;font-family:var(--serif);font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.bar1 button.on{background:var(--band);color:var(--onband);border-color:var(--band)}
 .status{display:flex;gap:8px;align-items:center;padding:8px 2px 6px}
-.status select{flex:1;min-height:40px;font-weight:700;font-size:16px;border-radius:12px;padding:0 10px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
+.status select{flex:1;min-height:42px;font-weight:700;font-size:16px;padding:0 30px 0 12px;appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}
 .status .pct{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
-#stage{width:100%;height:100%;background:var(--stage);border-radius:22px;border:1px solid var(--line);display:block;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}
-#hint{position:fixed;z-index:5;transform:translateX(-50%);background:var(--deep);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;white-space:nowrap;transition:opacity .5s;pointer-events:none;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#stage{width:100%;height:100%;background:var(--stage);border-radius:18px;border:1px solid var(--line);display:block;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}
+#hint{position:fixed;z-index:5;transform:translateX(-50%);background:var(--band);color:var(--onband);padding:8px 16px;border-radius:12px;font-size:15px;white-space:nowrap;transition:opacity .5s;pointer-events:none;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #hint.out{opacity:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:10px}
 .where{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
 .where b{color:var(--ink)}
-.flag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:var(--gold);color:var(--deep);font-size:13px;font-weight:700;vertical-align:1px}
-.card h2{margin:2px 0 4px;font-size:clamp(22px,5.4vw,30px);line-height:1.2}
-.card p{margin:0;min-height:3.1em}
+.flag{display:inline-block;margin-left:8px;padding:0 9px;border-radius:6px;background:var(--tag);color:var(--ontag);font-size:13px;font-weight:700;line-height:22px;vertical-align:1px}
+.card h2{margin:2px 0 4px;font-size:clamp(24px,5.8vw,32px);line-height:1.2}
+.card p{margin:0;min-height:3.2em}
 .ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;margin-top:12px}
-.ctl .main{min-height:64px;font-size:22px;border-radius:20px}
-.ctl .icon{width:64px;min-height:64px;border-radius:20px}
-.prog{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
-.prog i{display:block;height:100%;background:var(--gold);width:0}
+.ctl .main{min-height:64px;font-size:22px;border-radius:16px}
+.ctl .icon{width:64px;min-height:64px;border-radius:16px}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
 /* 橫向：左邊動作圖佔滿高度，右邊放標題、段數和按鈕 */
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
   #play{grid-template-columns:minmax(0,1.15fr) minmax(290px,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"stage bar" "stage status" "stage card";column-gap:14px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -79,22 +95,22 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (max-height:520px){
   .bar1 button{min-height:40px}.bar1 .icon{width:40px}
   .status{padding:6px 0 4px}.status select{min-height:36px}
-  .card{padding:10px 14px;border-radius:18px}
-  .card h2{font-size:21px;margin:0 0 2px}
+  .card{padding:10px 14px;border-radius:16px}
+  .card h2{font-size:22px;margin:0 0 2px}
   .card p{min-height:0;font-size:15px;line-height:1.45}
-  .ctl{margin-top:8px}.ctl .main,.ctl .icon{min-height:52px;border-radius:16px}.ctl .icon{width:56px}.ctl .main{font-size:20px}
+  .ctl{margin-top:8px}.ctl .main,.ctl .icon{min-height:52px;border-radius:14px}.ctl .icon{width:56px}.ctl .main{font-size:20px}
   .prog{margin-top:8px}
 }
 @media (max-height:620px) and (orientation:portrait){.card p{min-height:0}.ctl .main,.ctl .icon{min-height:52px}}
 
 /* 書頁、資訊 */
-.sheet{position:fixed;inset:0;z-index:30;background:#140810;color:#fff;display:flex;flex-direction:column}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--sheet);color:#fff;display:flex;flex-direction:column}
 .sheet .head{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
-.sheet .head b{flex:1;font-size:17px}
+.sheet .head b{flex:1;font-size:17px;font-family:var(--serif)}
 .sheet .head button{background:#ffffff1a;color:#fff;border-color:#ffffff33}
 .sheet .tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto}
 .sheet .tabs button{flex:none;min-height:38px;background:#ffffff14;color:#fff;border-color:#ffffff33}
-.sheet .tabs button.on{background:var(--gold);color:var(--deep);border:0}
+.sheet .tabs button.on{background:var(--accent);color:var(--onaccent);border-color:transparent}
 .sheet .body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(env(safe-area-inset-bottom) + 12px)}
 .sheet .body img{display:block;width:100%;height:auto;margin:0 auto}
 .sheet .body img.zoom{width:220%;max-width:none}
@@ -108,16 +124,23 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <main id="lib">
   <header class="top">
     <h1>跟著鉤</h1>
-    <p>一針一步，邊看邊鉤。按「下一針」畫面就把這一針鉤出來給你看。</p>
+    <div class="no" aria-hidden="true"><span class="plate" id="plate"></span><small id="plateNo"></small></div>
+    <p>一針一步，邊看邊鉤。按「下一針」，畫面就把這一針鉤出來給你看。</p>
   </header>
-  <div class="list" id="list"></div>
-  <div class="tools">
-    <label class="btn main"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>匯入作品檔<input id="file" type="file" accept=".json,application/json" hidden></label>
-    <button id="backup"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>備份進度</button>
-    <a class="btn" href="stitches.html">基本針法圖解</a>
+  <div class="wrap">
+    <h2 class="sec">作品</h2>
+    <div class="list" id="list"></div>
+    <div class="tools">
+      <label class="btn main"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>匯入作品檔<input id="file" type="file" accept=".json,application/json" hidden></label>
+      <button id="backup"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>備份進度</button>
+      <a class="btn" href="stitches.html">基本針法圖解</a>
+    </div>
+    <p class="note">匯入的作品檔和進度只存在這個瀏覽器裡，不會上傳到任何地方。清除 Safari 網站資料後要重新匯入；先按「備份進度」存一份，之後用「匯入作品檔」選備份檔就能還原。</p>
+    <h2 class="sec">配色</h2>
+    <div class="pals" id="pals" role="group" aria-label="配色"></div>
+    <p class="note">配色取自和田三造《配色事典》，編號是書上的配色編號。</p>
+    <p class="ver" id="ver"></p>
   </div>
-  <p class="note">匯入的作品檔和進度只存在這個瀏覽器裡，不會上傳到任何地方。清除 Safari 網站資料後要重新匯入；先按「備份進度」存一份，之後用「匯入作品檔」選備份檔就能還原。</p>
-  <p class="ver" id="ver"></p>
 </main>
 
 <section id="play" hidden aria-label="跟著鉤">
@@ -164,7 +187,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 "use strict";
 const $ = id => document.getElementById(id);
 // 版本號：每次改版都要一起改 sw.js 的 CACHE 和 README 的更新紀錄
-const VERSION = "1.2.0", BUILT = "2026-12-18";
+const VERSION = "1.3.0", BUILT = "2026-12-18";
 const FORMAT = "crochet-follow/1", BACKUP = "crochet-follow-progress/1";
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -418,7 +441,7 @@ function setDone(R) {
   while (doneCount < R) { doneCount++; g.insertAdjacentHTML("beforeend", PT.fullRow(doneCount)); }
   while (doneCount > R) { g.lastElementChild.remove(); doneCount--; }
 }
-const hookSVG = t => `<g transform="translate(${F(t.x)} ${F(t.y)}) rotate(-35)"><rect x="52" y="-4.5" width="130" height="9" rx="4.5" fill="var(--plum)"/><rect x="1.5" y="-2" width="56" height="4" rx="2" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/><circle cx="1.5" cy="0" r="2.4" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/>${Y("M8 -5.5A2.4 5.5 0 1 1 8 5.5A2.4 5.5 0 1 1 8 -5.5")}</g>`;
+const hookSVG = t => `<g transform="translate(${F(t.x)} ${F(t.y)}) rotate(-35)"><rect x="52" y="-4.5" width="130" height="9" rx="4.5" fill="var(--handle)"/><rect x="1.5" y="-2" width="56" height="4" rx="2" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/><circle cx="1.5" cy="0" r="2.4" fill="var(--steel)" stroke="var(--steeld)" stroke-width=".6"/>${Y("M8 -5.5A2.4 5.5 0 1 1 8 5.5A2.4 5.5 0 1 1 8 -5.5")}</g>`;
 const TAIL = Y(`M-4 6C-18 18 -8 36 -26 50`);
 function bodyAt(c) {
   const { ROWS, NR, TOTAL } = G;
@@ -627,6 +650,25 @@ $("infoBtn").addEventListener("click", () => {
 $("infoClose").addEventListener("click", () => { $("info").hidden = true; });
 
 $("ver").textContent = `跟著鉤 版本 ${VERSION}（${BUILT}）`;
+
+/* ---------- 配色：和田三造《配色事典》 ---------- */
+const PALS = [
+  { id: "321", name: "橄欖綠與鼠尾草藍", colors: ["#B59392", "#F5ECC2", "#253122", "#97ACC8"] },
+  { id: "126", name: "藍與黃土", colors: ["#EBD3A2", "#E2B540", "#1C4286"] },
+  { id: "166", name: "深綠與石榴紅", colors: ["#F48067", "#FBE6A0", "#112F2C"] }];
+const strip = cs => cs.map(c => `<i style="background:${c}"></i>`).join("");
+function applyPal(id) {
+  const P = PALS.find(p => p.id === id) || PALS[0];
+  document.documentElement.dataset.pal = P.id;
+  try { localStorage.setItem("pal", P.id); } catch {}
+  $("plate").innerHTML = strip(P.colors); $("plateNo").textContent = "配色 No." + P.id;
+  $("pals").querySelectorAll(".pal").forEach(b => b.setAttribute("aria-pressed", b.dataset.pal === P.id));
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--band").trim();
+  if (G && !$("play").hidden) draw(cur, 1);
+}
+$("pals").innerHTML = PALS.map(p => `<button class="pal" data-pal="${p.id}" aria-pressed="false"><span class="plate">${strip(p.colors)}</span><b>No.${p.id}</b><span>${p.name}</span></button>`).join("");
+$("pals").addEventListener("click", ev => { const b = ev.target.closest(".pal"); if (b) applyPal(b.dataset.pal); });
+applyPal(document.documentElement.dataset.pal);
 renderList();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
