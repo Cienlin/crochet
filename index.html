@@ -54,7 +54,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .status{display:flex;gap:8px;align-items:center;padding:8px 2px 6px}
 .status select{flex:1;min-height:40px;font-weight:700;font-size:16px;border-radius:12px;padding:0 10px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
 .status .pct{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
-#stage{width:100%;height:100%;background:var(--stage);border-radius:22px;border:1px solid var(--line);display:block}
+#stage{width:100%;height:100%;background:var(--stage);border-radius:22px;border:1px solid var(--line);display:block;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}
+#hint{position:fixed;z-index:5;transform:translateX(-50%);background:var(--deep);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;white-space:nowrap;transition:opacity .5s;pointer-events:none;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#hint.out{opacity:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:10px}
 .where{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
 .where b{color:var(--ink)}
@@ -128,10 +130,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <select id="jump" aria-label="跳到"></select>
     <span class="pct" id="pct"></span>
   </div>
-  <svg id="stage" viewBox="0 0 300 400" role="img" aria-label="這一針的動作圖">
+  <svg id="stage" viewBox="0 0 300 400" role="img" aria-label="這一針的動作圖。上下滑動可以連續前進、後退，點一下重看">
     <g id="fab"><g id="found"></g><g id="done"></g><g id="part"></g><g id="edge"></g><g id="ties"></g></g>
     <g id="hk"></g>
   </svg>
+  <div id="hint" hidden>在圖上上下滑動，可以連續前進、後退</div>
   <div class="card" aria-live="polite">
     <div class="where" id="where"></div>
     <h2 id="title"></h2>
@@ -508,6 +511,50 @@ addEventListener("keydown", ev => {
 });
 addEventListener("resize", () => { if (G && !$("play").hidden) draw(cur, 1); });
 
+/* ---------- 在圖上滑動：連續前進、後退（往上或往左是前進），放開停在最近的一針 ---------- */
+const PX = 36; // 滑多少像素算一針
+let drag = null, wheelT = null, wheelTimer = 0, scrubE = -1;
+function scrubTo(t) {
+  t = Math.max(0.001, Math.min(G.N, t));
+  const e = Math.min(G.N - 1, Math.floor(t)), f = t >= G.N ? 1 : t - e;
+  cancelAnimationFrame(anim); draw(e, f);
+  if (e !== scrubE) { scrubE = e; labels(e); }
+  return t;
+}
+function settle(t) {
+  scrubE = -1;
+  cur = Math.max(0, Math.min(G.N - 1, Math.round(t) - 1)); setProg(G.P.id, cur);
+  labels(cur); draw(cur, 1); speak(G.S[cur].say);
+}
+stage.addEventListener("pointerdown", ev => {
+  if (ev.button > 0) return;
+  drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t0: cur + 1, t: cur + 1, moved: false };
+  stage.setPointerCapture(ev.pointerId);
+});
+stage.addEventListener("pointermove", ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const dx = drag.x - ev.clientX, dy = drag.y - ev.clientY, d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+  if (!drag.moved && Math.abs(d) < 8) return;
+  drag.moved = true; drag.t = scrubTo(drag.t0 + d / PX);
+});
+const endDrag = ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (d.moved) settle(d.t); else if (ev.type === "pointerup") show(cur);
+};
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  wheelT = scrubTo((wheelT ?? cur + 1) + (ev.deltaMode ? ev.deltaY * 16 : ev.deltaY) / 50);
+  clearTimeout(wheelTimer); wheelTimer = setTimeout(() => { settle(wheelT); wheelT = null; }, 260);
+}, { passive: false });
+function hint() {
+  const n = ls.get("hintSeen", 0); if (n >= 3) return; ls.set("hintSeen", n + 1);
+  const h = $("hint"), r = stage.getBoundingClientRect(); h.style.left = (r.left + r.width / 2) + "px"; h.style.top = (r.top + 12) + "px"; h.hidden = false; h.classList.remove("out");
+  setTimeout(() => h.classList.add("out"), 3200); setTimeout(() => { h.hidden = true; }, 3800);
+}
+
 /* ---------- 唸出步驟 ---------- */
 let soundOn = ls.get("sound", false), voice = null;
 const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', SOUND_OFF = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
@@ -544,7 +591,7 @@ function openPlay(P) {
   buildJump();
   $("lib").hidden = true; $("play").hidden = false;
   history.pushState({ play: P.id }, "", "#" + encodeURIComponent(P.id));
-  wake();
+  wake(); hint();
   requestAnimationFrame(() => show(Math.min(getProg(P.id), G.N - 1), false));
 }
 function closePlay() {
