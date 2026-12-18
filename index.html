@@ -66,12 +66,23 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctl .icon{width:64px;min-height:64px;border-radius:20px}
 .prog{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;background:var(--gold);width:0}
-@media (min-width:900px) and (orientation:landscape){
-  #play{grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:18px;padding-left:18px;padding-right:18px}
-  .bar1,.status{grid-column:1/3}
-  .card{align-self:center;margin-top:0}
+/* 橫向：左邊動作圖佔滿高度，右邊放標題、段數和按鈕 */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #play{grid-template-columns:minmax(0,1.15fr) minmax(290px,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"stage bar" "stage status" "stage card";column-gap:14px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .bar1{grid-area:bar}.status{grid-area:status}#stage{grid-area:stage}
+  .card{grid-area:card;align-self:end;margin-top:0;max-height:100%;overflow:auto}
 }
-@media (max-height:620px){.card p{min-height:0}.ctl .main,.ctl .icon{min-height:52px}}
+/* 矮螢幕（手機橫拿）：卡片縮小 */
+@media (max-height:520px){
+  .bar1 button{min-height:40px}.bar1 .icon{width:40px}
+  .status{padding:6px 0 4px}.status select{min-height:36px}
+  .card{padding:10px 14px;border-radius:18px}
+  .card h2{font-size:21px;margin:0 0 2px}
+  .card p{min-height:0;font-size:15px;line-height:1.45}
+  .ctl{margin-top:8px}.ctl .main,.ctl .icon{min-height:52px;border-radius:16px}.ctl .icon{width:56px}.ctl .main{font-size:20px}
+  .prog{margin-top:8px}
+}
+@media (max-height:620px) and (orientation:portrait){.card p{min-height:0}.ctl .main,.ctl .icon{min-height:52px}}
 
 /* 書頁、資訊 */
 .sheet{position:fixed;inset:0;z-index:30;background:#140810;color:#fff;display:flex;flex-direction:column}
